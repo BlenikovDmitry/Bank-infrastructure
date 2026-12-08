@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException, Query
-from requests import Session
+from sqlalchemy.orm import Session
 from sqlalchemy import create_engine, select
 import create_database as base
 
@@ -26,7 +26,7 @@ async def check_connection():
         query = select(base.users)
         users = session.scalars(query).all()
         for u in users:
-            print(u.id, u.price, u.quantity)
+            print(u)
 
 
 """

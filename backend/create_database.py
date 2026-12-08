@@ -25,7 +25,9 @@ class accounts(Base):
     balance: Mapped[int]
     user_id: Mapped[int] = mapped_column(ForeignKey('users.id'))
 
-    CheckConstraint('balance >= 0',name='check_non_negative_balance')
+    __table_args__ = (
+        CheckConstraint('balance >= 0', name='check_non_negative_balance'),
+    )
 
 
 class payment(Base):
@@ -43,4 +45,5 @@ class servants(Base):
     password: Mapped[str]
     role: Mapped[str]
 
-Base.metadata.create_all(engine)
+#Base.metadata.drop_all(engine)
+#Base.metadata.create_all(engine)

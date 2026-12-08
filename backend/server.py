@@ -1,4 +1,8 @@
 from fastapi import FastAPI, HTTPException, Query
+from requests import Session
+from sqlalchemy import create_engine, select
+import create_database as base
+
 import bdfunctions as bd
 from typing import Optional
 import config as conf
@@ -14,6 +18,17 @@ import hmac
 
 
 app = FastAPI()
+engine = create_engine("postgresql+psycopg2://postgres:postgres@localhost:5432/postgres", echo=True)
+
+@app.get('/test/database')
+async def check_connection():
+    with Session(engine) as session:
+        query = select(base.users)
+        users = session.scalars(query).all()
+        for u in users:
+            print(u.id, u.price, u.quantity)
+
+
 """
 //////////////////////////////////////////////////////////////////////
 блок авторизации

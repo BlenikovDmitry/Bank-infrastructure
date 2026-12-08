@@ -1,19 +1,12 @@
 from sqlalchemy.orm import DeclarativeBase, Mapped,mapped_column
-from sqlalchemy import create_engine, ForeignKey
+from sqlalchemy import create_engine, ForeignKey, CheckConstraint
 
 '''
 При развертывании не забудь:
 pip install psycopg2-binary - установить драйвер
-
-Обновить строку подключения
-Формат: postgresql+psycopg2://пользователь:пароль@хост:порт/имя_базы
-engine = create_engine(
-    "postgresql+psycopg2://postgres:your_password@localhost:5432/payment_db",
-    echo=True,
-)
-Добавь ограничение на баланс(должен быть больше нуля)
 '''
-engine = create_engine("sqlite+pysqlite:///:memory:", echo = True)
+
+engine = create_engine("postgresql+psycopg2://postgres:postgres@localhost:5432/postgres", echo=True)
 
 class Base(DeclarativeBase):
     pass
@@ -31,6 +24,8 @@ class accounts(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     balance: Mapped[int]
     user_id: Mapped[int] = mapped_column(ForeignKey('users.id'))
+
+    CheckConstraint('balance >= 0',name='check_non_negative_balance')
 
 
 class payment(Base):

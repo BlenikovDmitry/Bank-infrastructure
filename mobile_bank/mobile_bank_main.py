@@ -9,6 +9,7 @@ app = FastAPI()
 engine = create_engine("postgresql+psycopg2://postgres:postgres@localhost:5432/postgres", echo=True)
 
 class User(BaseModel):
+    id: int
     email: Optional[str] = None
     fullname: Optional[str] = None
     role_: Optional[str] = None
@@ -43,7 +44,9 @@ async def get_user_data(username: str):
 async def get_user_accounts(id: int):
     with Session(engine) as session:
         statement = select(base.accounts).filter_by(user_id = id)
-        rows = session.scalar(statement)
+        rows = session.scalars(statement).all()
+    if rows is None:
+        raise HTTPException(status_code=404, detail="У пользователя нет счетов")
     return rows
 
 #Получить список своих платежей
@@ -57,20 +60,34 @@ async def get_user_payments(id: int):
         )
         # Получаем список всех объектов payment для этого пользователя
         user_payments = session.scalars(statement).all()
+    if user_payments is None:
+        raise HTTPException(status_code=404, detail="У пользователя нет платежей")
     return user_payments
 
 
-#Получить данные о себе (email, full_name)
+#Получить данные о себе (email, full_name) - по сути дублируем пользовательский вызов
 @app.get('/admin/get_admin_data')
-async def get_admin_data():
-    pass
+async def get_admin_data(username: str):
+    with Session(engine) as session:
+        statement = select(base.users).filter_by(fullname = username)
+        rows = session.scalar(statement)
+
+    if rows is None:
+        raise HTTPException(status_code=404, detail="Пользователь не найден")
+    return {
+        'fullname': rows.fullname,
+        'email': rows.email
+    }
 
 #Создать/Удалить/Обновить пользователя
+#лучше разбить на несколько
 @app.get('/admin/admin_panel')
 async def admin_panel():
     pass
 
 #Получить список пользователей и список его счетов с балансами
+#лучше разбить на несколько(просмотр всех пользователей, просмотр всех счетов конкретного пользователя)
+#просмотр транзакций конкретного пользователя
 @app.get('/admin/get_all_users')
 async def get_all_users():
     pass

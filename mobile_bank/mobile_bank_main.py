@@ -45,8 +45,6 @@ async def get_user_accounts(id: int):
     with Session(engine) as session:
         statement = select(base.accounts).filter_by(user_id = id)
         rows = session.scalars(statement).all()
-    if rows is None:
-        raise HTTPException(status_code=404, detail="У пользователя нет счетов")
     return rows
 
 #Получить список своих платежей
@@ -60,8 +58,6 @@ async def get_user_payments(id: int):
         )
         # Получаем список всех объектов payment для этого пользователя
         user_payments = session.scalars(statement).all()
-    if user_payments is None:
-        raise HTTPException(status_code=404, detail="У пользователя нет платежей")
     return user_payments
 
 
@@ -81,13 +77,47 @@ async def get_admin_data(username: str):
 
 #Создать/Удалить/Обновить пользователя
 #лучше разбить на несколько
-@app.get('/admin/admin_panel')
-async def admin_panel():
+@app.post('/admin/create_user')
+async def create_user(user:User):
+    pass
+
+@app.delete('/admin/delete_user')
+async def delete_user(username: str):
+    pass
+
+@app.patch('/admin/update_user')
+async def update_user(user:User):
     pass
 
 #Получить список пользователей и список его счетов с балансами
 #лучше разбить на несколько(просмотр всех пользователей, просмотр всех счетов конкретного пользователя)
 #просмотр транзакций конкретного пользователя
-@app.get('/admin/get_all_users')
-async def get_all_users():
-    pass
+@app.get('/admin/get_users')
+async def get_users():
+    with Session(engine) as session:
+        statement = select(base.users)
+        rows = session.scalars(statement).all()
+    return rows
+
+@app.get('/admin/get_balances')
+async def get_balances(username: str):
+    with Session(engine) as session:
+        statement = (
+            select(base.accounts)
+            .join(base.users)
+            .where(base.users.fullname == username)
+        )
+        rows = session.scalars(statement).all()
+    return rows
+
+@app.get('/admin/get_transactions')
+async def get_transactions(user_id: int):
+    with Session(engine) as session:
+        statement = (
+            select(base.payment)
+            .join(base.accounts, base.payment.account_id == base.accounts.id)
+            .where(base.accounts.user_id == user_id)
+        )
+        user_payments = session.scalars(statement).all()
+
+    return user_payments

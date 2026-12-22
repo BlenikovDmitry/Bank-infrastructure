@@ -56,7 +56,6 @@ def create_user(user:UserCreate):
                 status_code=400,
                 detail="Пользователь с таким email или fullname уже существует"
             )
-
     return {"status": "success"}
 
 
@@ -141,3 +140,20 @@ def get_transactions(user_id: int):
         user_payments = session.scalars(statement).all()
 
     return user_payments
+
+@router.post('/open_account')
+def open_account(user_id: int):
+    with Session(base.engine) as session:
+        new_account = base.accounts(
+            balance = 0,
+            user_id = user_id
+        )
+        session.add(new_account)
+        try:
+            session.commit()
+        except IntegrityError:
+            session.rollback()
+        raise HTTPException(
+            status_code=400,
+            detail="У пользователя уже есть счет"
+        )

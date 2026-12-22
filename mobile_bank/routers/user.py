@@ -1,12 +1,14 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 import create_database as base
+from routers.dependencies import get_current_user
 
 router = APIRouter(
     prefix='/user',
-    tags = ['user']
+    tags = ['user'],
+    dependencies=[Depends(get_current_user)]
 )
 
 #Получить данные о себе(email, full_name)

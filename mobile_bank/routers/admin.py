@@ -3,13 +3,16 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 import create_database as base
 from sqlalchemy.exc import IntegrityError
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from typing import Optional
 from pydantic import BaseModel
 
+from routers.dependencies import get_current_admin
+
 router = APIRouter(
     prefix='/admin',
-    tags = ['admin']
+    tags = ['admin'],
+    dependencies=[Depends(get_current_admin)]
 )
 
 class User(BaseModel):
